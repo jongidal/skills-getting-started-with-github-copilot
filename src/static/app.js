@@ -4,14 +4,60 @@ document.addEventListener("DOMContentLoaded", () => {
   const signupForm = document.getElementById("signup-form");
   const messageDiv = document.getElementById("message");
 
+  const activitiesData = {
+    "Yoga Class": {
+      description: "Gentle yoga session for all levels.",
+      schedule: "Mondays and Wednesdays, 7:00 - 8:00 PM",
+      max_participants: 20,
+      participants: [],
+    },
+    "Painting Workshop": {
+      description: "Learn painting techniques in a friendly group.",
+      schedule: "Saturdays, 10:00 AM - 12:00 PM",
+      max_participants: 15,
+      participants: [],
+    },
+    "Running Club": {
+      description: "Morning runs around the neighborhood.",
+      schedule: "Tuesdays and Thursdays, 6:30 - 7:30 AM",
+      max_participants: 25,
+      participants: [],
+    },
+  };
+
+  function populateActivities(activities) {
+    activitiesList.innerHTML = "";
+    activitySelect.innerHTML = "<option value=\"\">Choose an activity...</option>";
+
+    Object.entries(activities).forEach(([name, details]) => {
+      const activityCard = document.createElement("div");
+      activityCard.className = "activity-card";
+
+      const spotsLeft = details.max_participants - details.participants.length;
+
+      activityCard.innerHTML = `
+          <h4>${name}</h4>
+          <p>${details.description}</p>
+          <p><strong>Schedule:</strong> ${details.schedule}</p>
+          <p><strong>Availability:</strong> ${spotsLeft} spots left</p>
+        `;
+
+      activitiesList.appendChild(activityCard);
+
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      activitySelect.appendChild(option);
+    });
+  }
+
   // Function to fetch activities from API
   async function fetchActivities() {
     try {
       const response = await fetch("/activities");
-      const activities = await response.json();
+      const activities = response.ok ? await response.json() : activitiesData;
 
-      // Clear loading message
-      activitiesList.innerHTML = "";
+      populateActivities(activities);
 
       // Populate activities list
       Object.entries(activities).forEach(([name, details]) => {
